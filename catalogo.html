@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hoteles en Huejutla · Catálogo</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <section class="hero">
+    <div class="contenido">
+      <h1>Encuentre dónde hospedarse en Huejutla</h1>
+      <p>Compare precios, servicios y ubicación. Cada hotel confirma directamente su reservación.</p>
+      <div class="filtros-pub">
+        <label class="campo"><span>Buscar</span><input type="search" id="q" placeholder="Nombre del hotel"></label>
+        <label class="campo"><span>Servicio</span>
+          <select id="serv"><option value="">Cualquiera</option></select></label>
+        <label class="campo"><span>Personas</span>
+          <select id="personas"><option value="0">Cualquiera</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label class="campo"><span>Ordenar</span>
+          <select id="orden"><option value="precio">Precio más bajo</option><option value="nombre">Nombre</option></select></label>
+      </div>
+    </div>
+  </section>
+  <main>
+    <p class="descripcion" id="conteo"></p>
+    <div class="lista-hoteles" id="lista"></div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/publico.js"></script>
+  <script>
+    barraPublica();
+    let HOTELES = [];
+    function pintar() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const serv = document.getElementById("serv").value;
+      const personas = Number(document.getElementById("personas").value);
+      const orden = document.getElementById("orden").value;
+      const lista = HOTELES
+        .filter(h => !q || h.nombre.toLowerCase().includes(q))
+        .filter(h => !serv || h.servicios.includes(serv))
+        .filter(h => !personas || h.tipos.some(t => t.capacidad >= personas))
+        .sort((a, b) => orden === "nombre" ? a.nombre.localeCompare(b.nombre) : precioDesde(a) - precioDesde(b));
+      document.getElementById("conteo").textContent = `${lista.length} hotel(es) encontrados.`;
+      document.getElementById("lista").innerHTML = lista.length ? lista.map(h => `
+        <a class="hotel-card" href="hotel.html?id=${encodeURIComponent(h.id)}">
+          <div class="foto" style="background:${colorDe(h.id)}">FOTO DEL HOTEL</div>
+          <div class="info">
+            <h2 style="margin:0">${esc(h.nombre)}</h2>
+            <span class="descripcion">${esc(h.direccion)}</span>
+            <div class="servicios">${h.servicios.slice(0, 4).map(s => `<span class="servicio">${esc(s)}</span>`).join("")}</div>
+            <span class="desde">Desde <b>${dinero(precioDesde(h))}</b> por noche</span>
+          </div>
+        </a>`).join("") : `<div class="tarjeta vacio">No hay hoteles con esos filtros.</div>`;
+    }
+    (async () => {
+      const lista = document.getElementById("lista");
+      lista.innerHTML = '<div class="cargando" style="grid-column:1/-1">Cargando hoteles…</div>';
+      try {
+        HOTELES = (await api("GET", "/public/hotels")).hoteles;
+      } catch (e) {
+        lista.innerHTML = `<div class="alerta error" style="grid-column:1/-1">${esc(e.message)}</div>`;
+        return;
+      }
+      const servicios = [...new Set(HOTELES.flatMap(h => h.servicios))].sort();
+      servicios.forEach(s => { const o = document.createElement("option"); o.value = s; o.textContent = s; document.getElementById("serv").appendChild(o); });
+      ["q", "serv", "personas", "orden"].forEach(id => document.getElementById(id).addEventListener("input", pintar));
+      pintar();
+    })();
+  </script>
+</body>
+</html>

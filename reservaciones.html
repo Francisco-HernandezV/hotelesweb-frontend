@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reservaciones · HotelesWeb</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <div class="encabezado">
+      <div>
+        <h1>Reservaciones</h1>
+        <p class="descripcion">Registre, confirme, cambie o cancele solicitudes. Las canceladas se conservan en el historial.</p>
+      </div>
+      <span class="espacio"></span>
+      <div class="chips" role="tablist" aria-label="Vista">
+        <button type="button" class="chip activo" id="vistaLista" role="tab" aria-selected="true">Lista</button>
+        <button type="button" class="chip" id="vistaCalendario" role="tab" aria-selected="false">Calendario</button>
+      </div>
+      <a class="btn primario" href="reservacion.html">+ Nueva reservación</a>
+    </div>
+
+    <!-- Vista de lista -->
+    <section id="panelLista">
+      <div class="controles">
+        <label class="campo"><span>Buscar</span><input type="search" id="buscar" placeholder="Código o nombre del huésped"></label>
+        <label class="campo"><span>Habitación</span><select id="filtroHab"><option value="">Todas</option></select></label>
+        <div class="campo"><span>Estado</span>
+          <div class="chips" id="filtroEstado">
+            <button type="button" class="chip activo" data-est="">Todas</button>
+            <button type="button" class="chip est-pendiente" data-est="Pendiente">Pendientes</button>
+            <button type="button" class="chip est-confirmada" data-est="Confirmada">Confirmadas</button>
+            <button type="button" class="chip" data-est="Cancelada">Canceladas</button>
+          </div>
+        </div>
+      </div>
+      <div class="tarjeta tabla-envoltura" style="padding:0">
+        <table class="tabla">
+          <thead><tr>
+            <th>Código</th><th>Huésped</th><th>Habitación</th><th>Entrada</th><th>Salida</th>
+            <th>Noches</th><th>Canal</th><th>Estado</th><th>Acciones</th>
+          </tr></thead>
+          <tbody id="cuerpoTabla"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Vista de calendario -->
+    <section id="panelCalendario" hidden>
+      <div class="controles">
+        <label class="campo"><span>Desde</span><input type="date" id="calInicio"></label>
+        <button class="btn secundario" type="button" id="calAtras">‹ 7 días</button>
+        <button class="btn secundario" type="button" id="calHoy">Hoy</button>
+        <button class="btn secundario" type="button" id="calAdelante">7 días ›</button>
+      </div>
+      <div class="leyenda">
+        <span class="l-disponible">Libre (clic para reservar)</span>
+        <span class="l-pendiente">Pendiente</span>
+        <span class="l-reservada">Confirmada</span>
+        <span class="l-cruce">Choque: dos reservas la misma noche</span>
+      </div>
+      <div class="calendario" id="calendario"></div>
+      <p class="pie-cal">Cada columna es una noche. Una reserva del 10 al 12 ocupa las noches del 10 y del 11.</p>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/reservaciones.js"></script>
+</body>
+</html>

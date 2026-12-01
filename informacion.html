@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hotel y usuarios · HotelesWeb</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <div class="encabezado">
+      <div>
+        <h1>Información del hotel</h1>
+        <p class="descripcion" id="descripcionPagina">Estos datos se publican en el catálogo para visitantes.</p>
+      </div>
+    </div>
+    <div id="avisoRol"></div>
+
+    <form id="formInfo" class="dos-col" novalidate>
+      <div class="tarjeta">
+        <h2>Datos generales</h2>
+        <div class="fila"><label class="campo" id="c-nombreHotel"><span>Nombre del hotel *</span><input id="nombreHotel" maxlength="120"><small class="error-campo"></small></label></div>
+        <div class="fila"><label class="campo"><span>Descripción</span><textarea id="descripcionHotel" rows="3" maxlength="1000"></textarea></label></div>
+        <div class="fila"><label class="campo"><span>Dirección</span><input id="direccion" maxlength="200"></label></div>
+        <div class="fila c3">
+          <label class="campo" id="c-telHotel"><span>Teléfono *</span><input id="telHotel" maxlength="30"><small class="error-campo"></small></label>
+          <label class="campo"><span>Entrada (check-in)</span><input id="checkIn" type="time"></label>
+          <label class="campo"><span>Salida (check-out)</span><input id="checkOut" type="time"></label>
+        </div>
+        <fieldset class="grupo">
+          <legend>Servicios</legend>
+          <div class="servicios-check" id="servicios"></div>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="publicado"> <span>Mostrar el hotel en el catálogo público</span></label>
+        <p class="actualizado" id="actualizado"></p>
+        <div class="botones-form"><button type="submit" class="btn primario" id="btnGuardarInfo">Guardar información</button></div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Habitaciones y tarifas</h2>
+        <p class="descripcion">El catálogo muestra el precio más bajo de cada tipo. Una habitación con reservaciones no se puede eliminar.</p>
+        <div class="tabla-envoltura">
+          <table class="tabla">
+            <thead><tr><th>Hab.</th><th>Piso</th><th>Tipo</th><th>Personas</th><th>Precio</th><th></th></tr></thead>
+            <tbody id="tarifas"></tbody>
+          </table>
+        </div>
+        <div id="zonaNuevaHab">
+          <h3 class="sub">Agregar habitación</h3>
+          <div class="form-linea">
+            <label class="campo"><span>Número</span><input id="nNumero" maxlength="10" placeholder="Ej. 015"></label>
+            <label class="campo"><span>Piso</span><input id="nPiso" type="number" min="0" max="50" value="1"></label>
+            <label class="campo"><span>Tipo</span><input id="nTipo" maxlength="40" placeholder="Doble" list="tiposHab"></label>
+            <label class="campo"><span>Personas</span><input id="nCapacidad" type="number" min="1" max="20" value="2"></label>
+            <label class="campo"><span>Precio</span><input id="nPrecio" type="number" min="100" step="10" value="700"></label>
+            <button type="button" class="btn secundario" id="btnAgregarHab">+ Agregar</button>
+          </div>
+          <datalist id="tiposHab"><option>Sencilla</option><option>Doble</option><option>Suite</option><option>Familiar</option></datalist>
+        </div>
+      </div>
+    </form>
+
+    <section class="bloque tarjeta" id="seccionUsuarios" hidden>
+      <h2>Usuarios del hotel</h2>
+      <p class="descripcion">Cree una cuenta para cada persona de recepción. Recepción puede registrar, confirmar y cancelar reservaciones, pero no cambia esta página.</p>
+      <div class="tabla-envoltura">
+        <table class="tabla">
+          <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
+          <tbody id="usuarios"></tbody>
+        </table>
+      </div>
+      <h3 class="sub">Nueva cuenta</h3>
+      <form id="formUsuario" class="form-linea" novalidate>
+        <label class="campo"><span>Nombre</span><input id="uNombre" maxlength="120" autocomplete="off"></label>
+        <label class="campo"><span>Correo</span><input id="uEmail" type="email" maxlength="120" autocomplete="off"></label>
+        <label class="campo"><span>Contraseña inicial</span><input id="uPassword" type="text" minlength="8" autocomplete="new-password" placeholder="8+ letras y números"></label>
+        <label class="campo"><span>Rol</span><select id="uRol"><option value="recepcion">Recepción</option><option value="admin">Administrador</option></select></label>
+        <button type="submit" class="btn secundario" id="btnCrearUsuario">Crear cuenta</button>
+      </form>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/informacion.js"></script>
+</body>
+</html>

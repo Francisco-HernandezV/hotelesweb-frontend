@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión · HotelesWeb</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="acceso">
+    <div class="caja">
+      <a class="marca" href="index.html"><span class="logo">HW</span> HotelesWeb</a>
+      <h1>Iniciar sesión</h1>
+      <p class="descripcion">Panel para el personal del hotel.</p>
+      <div id="aviso"></div>
+      <form id="form" novalidate>
+        <label class="campo"><span>Correo</span><input id="email" type="email" autocomplete="username" required></label>
+        <label class="campo"><span>Contraseña</span><input id="password" type="password" autocomplete="current-password" required></label>
+        <button type="submit" class="btn primario" id="btnEntrar">Entrar</button>
+      </form>
+      <p class="pie">¿Su hotel aún no tiene cuenta? <a href="registro.html">Registrar mi hotel</a></p>
+      <p class="pie"><a href="catalogo.html">Ver catálogo de hoteles</a></p>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    const siguiente = new URLSearchParams(location.search).get("siguiente");
+    const destino = siguiente && /^[a-z]+\.html(\?[\w=&%.-]*)?$/i.test(siguiente) ? siguiente : "reservaciones.html";
+    if (token()) location.replace(destino);
+    const aviso = document.getElementById("aviso");
+    if (new URLSearchParams(location.search).get("expirada")) aviso.innerHTML = '<div class="alerta aviso">Su sesión terminó. Inicie sesión de nuevo.</div>';
+
+    document.getElementById("form").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      if (!email || !password) { aviso.innerHTML = '<div class="alerta error">Escriba su correo y contraseña.</div>'; return; }
+      try {
+        const r = await conBoton(document.getElementById("btnEntrar"), () => api("POST", "/auth/login", { email, password }));
+        guardarSesion(r.token, r.usuario);
+        location.replace(destino);
+      } catch (e) {
+        aviso.innerHTML = `<div class="alerta error">${e.message.replace(/</g, "&lt;")}</div>`;
+        document.getElementById("password").select();
+      }
+    });
+  </script>
+</body>
+</html>

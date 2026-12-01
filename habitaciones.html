@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Habitaciones · HotelesWeb</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main>
+    <div class="encabezado">
+      <div>
+        <h1>Estado de habitaciones</h1>
+        <p class="descripcion">Elija una noche para ver qué habitaciones están libres, pendientes o reservadas.</p>
+      </div>
+      <span class="espacio"></span>
+      <a class="btn primario" href="reservacion.html">+ Nueva reservación</a>
+    </div>
+
+    <div class="controles">
+      <label class="campo"><span>Noche del</span><input type="date" id="fecha"></label>
+      <button class="btn secundario" type="button" id="btnAnterior" aria-label="Noche anterior">‹ Anterior</button>
+      <button class="btn secundario" type="button" id="btnHoy">Hoy</button>
+      <button class="btn secundario" type="button" id="btnSiguiente" aria-label="Noche siguiente">Siguiente ›</button>
+      <label class="campo"><span>Piso</span>
+        <select id="piso"><option value="">Todos</option><option value="1">Piso 1</option><option value="2">Piso 2</option><option value="3">Piso 3</option></select>
+      </label>
+    </div>
+
+    <div class="resumen-noche" id="resumen"></div>
+    <div class="leyenda">
+      <span class="l-disponible">Disponible</span>
+      <span class="l-pendiente">Solicitud pendiente (aún no confirmada)</span>
+      <span class="l-reservada">Reservada (confirmada)</span>
+    </div>
+    <div class="rejilla-hab" id="rejilla"></div>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/habitaciones.js"></script>
+</body>
+</html>

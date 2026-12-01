@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HotelesWeb · Hoteles en Huejutla</title>
+  <meta name="description" content="Catálogo de hoteles de Huejutla de Reyes y panel de reservaciones para hoteles.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="inicio">
+    <h1>HotelesWeb</h1>
+    <p class="descripcion">Plataforma web para la gestión hotelera y la consulta de alojamiento en Huejutla de Reyes.</p>
+
+    <div class="opciones">
+      <a class="opcion" href="catalogo.html">
+        <h2>Busco hospedaje</h2>
+        <p>Consulte hoteles, precios, servicios, ubicación y cómo contactarlos.</p>
+      </a>
+      <a class="opcion" href="login.html" id="opcionPanel">
+        <h2>Soy un hotel</h2>
+        <p>Registre reservaciones por fecha, confírmelas y vea qué habitaciones están libres cada noche.</p>
+        <p class="descripcion"><span id="textoPanel">Iniciar sesión</span> · <span>¿Sin cuenta? Registre su hotel</span></p>
+      </a>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    if (token()) {
+      document.getElementById("opcionPanel").href = "reservaciones.html";
+      document.getElementById("textoPanel").textContent = "Ir a mi panel";
+    }
+  </script>
+</body>
+</html>

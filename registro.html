@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registrar mi hotel · HotelesWeb</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="acceso">
+    <div class="caja">
+      <a class="marca" href="index.html"><span class="logo">HW</span> HotelesWeb</a>
+      <h1>Registrar mi hotel</h1>
+      <p class="descripcion">Se crea el hotel y su cuenta de administrador. Después podrá agregar cuentas para recepción.</p>
+      <div id="aviso"></div>
+      <form id="form" novalidate>
+        <label class="campo" id="c-hotelNombre"><span>Nombre del hotel</span><input id="hotelNombre" maxlength="120" autocomplete="organization"><small class="error-campo"></small></label>
+        <label class="campo" id="c-nombre"><span>Su nombre</span><input id="nombre" maxlength="120" autocomplete="name"><small class="error-campo"></small></label>
+        <label class="campo" id="c-email"><span>Correo</span><input id="email" type="email" maxlength="120" autocomplete="email"><small class="error-campo"></small></label>
+        <label class="campo" id="c-password"><span>Contraseña</span><input id="password" type="password" autocomplete="new-password" placeholder="Al menos 8 caracteres, con letras y números"><small class="error-campo"></small></label>
+        <label class="check"><input type="checkbox" id="ejemplo" checked> <span>Crear 8 habitaciones de ejemplo (después puede cambiarlas)</span></label>
+        <button type="submit" class="btn primario" id="btnRegistrar">Crear cuenta</button>
+      </form>
+      <p class="pie">¿Ya tiene cuenta? <a href="login.html">Iniciar sesión</a></p>
+    </div>
+  </div>
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script>
+    if (token()) location.replace("reservaciones.html");
+    const campos = ["hotelNombre", "nombre", "email", "password"];
+    function errores(e) {
+      campos.forEach(k => {
+        const c = document.getElementById("c-" + k);
+        c.classList.toggle("con-error", !!e[k]);
+        c.querySelector(".error-campo").textContent = e[k] || "";
+      });
+    }
+    document.getElementById("form").addEventListener("submit", async ev => {
+      ev.preventDefault();
+      const d = Object.fromEntries(campos.map(k => [k, document.getElementById(k).value.trim()]));
+      d.password = document.getElementById("password").value;
+      d.habitacionesEjemplo = document.getElementById("ejemplo").checked;
+      const e = {};
+      if (d.hotelNombre.length < 3) e.hotelNombre = "Escriba el nombre del hotel.";
+      if (d.nombre.length < 3) e.nombre = "Escriba su nombre.";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) e.email = "Escriba un correo válido.";
+      if (d.password.length < 8 || !/[A-Za-z]/.test(d.password) || !/\d/.test(d.password)) e.password = "Use al menos 8 caracteres, con letras y números.";
+      errores(e);
+      if (Object.keys(e).length) return;
+      try {
+        const r = await conBoton(document.getElementById("btnRegistrar"), () => api("POST", "/auth/register", d));
+        guardarSesion(r.token, r.usuario);
+        location.replace("informacion.html?nuevo=1");
+      } catch (err) {
+        if (err.datos && err.datos.campos) errores(err.datos.campos);
+        document.getElementById("aviso").innerHTML = `<div class="alerta error">${err.message.replace(/</g, "&lt;")}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

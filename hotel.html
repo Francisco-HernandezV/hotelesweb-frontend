@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha del hotel · Catálogo</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main id="contenido"></main>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/publico.js"></script>
+  <script>
+    barraPublica();
+    (async () => {
+    const main = document.getElementById("contenido");
+    main.innerHTML = '<div class="cargando">Cargando…</div>';
+    let h = null;
+    try { h = (await api("GET", "/public/hotels/" + encodeURIComponent(parametro("id") || ""))).hotel; }
+    catch (e) {
+      main.innerHTML = `<div class="tarjeta vacio">${esc(e.status === 404 ? "Este hotel no está disponible en el catálogo." : e.message)}<br><a href="catalogo.html">Volver al catálogo</a></div>`;
+      return;
+    }
+    {
+      document.title = `${h.nombre} · Catálogo`;
+      main.innerHTML = `
+        <p><a href="catalogo.html">← Volver al catálogo</a></p>
+        <div class="ficha">
+          <div>
+            <div class="foto" style="background:${colorDe(h.id)}">FOTOS DEL HOTEL</div>
+            <h1>${esc(h.nombre)}</h1>
+            <p class="descripcion">${esc(h.direccion)}</p>
+            <p>${esc(h.descripcion)}</p>
+            <h2>Servicios</h2>
+            <div class="servicios">${h.servicios.map(s => `<span class="servicio">${esc(s)}</span>`).join("") || "Sin servicios registrados."}</div>
+            <h2 style="margin-top:1.2rem">Habitaciones y precios</h2>
+            <div class="tarjeta" style="padding:0">
+              <table class="tabla">
+                <thead><tr><th>Tipo</th><th>Personas</th><th>Precio por noche</th></tr></thead>
+                <tbody>${h.tipos.map(t => `<tr><td>${esc(t.tipo)}</td><td>Hasta ${t.capacidad}</td><td>Desde ${dinero(t.precio)}</td></tr>`).join("")}</tbody>
+              </table>
+            </div>
+            <p class="actualizado">Información actualizada por el hotel: ${fechaHora(h.actualizado)}</p>
+          </div>
+          <aside class="tarjeta">
+            <h2>Cómo reservar</h2>
+            <p>Llame o escriba al hotel con sus fechas de entrada y salida y el número de personas.
+               <b>El hotel confirma la disponibilidad</b>; esta página no cobra ni aparta habitaciones.</p>
+            <dl class="detalle">
+              <dt>Teléfono</dt><dd>${esc(h.telefono)}</dd>
+              <dt>Entrada</dt><dd>Desde las ${esc(h.checkIn)}</dd>
+              <dt>Salida</dt><dd>Antes de las ${esc(h.checkOut)}</dd>
+            </dl>
+            <h3 class="sub">Mensaje sugerido</h3>
+            <div class="fila c2">
+              <label class="campo"><span>Entrada</span><input type="date" id="mEntrada"></label>
+              <label class="campo"><span>Salida</span><input type="date" id="mSalida"></label>
+            </div>
+            <label class="campo"><span>Personas</span><input type="number" id="mPersonas" min="1" max="6" value="2"></label>
+            <p class="alerta info" id="mensaje" style="margin-top:.8rem"></p>
+            <button type="button" class="btn secundario" id="copiar">Copiar mensaje</button>
+          </aside>
+        </div>`;
+      const armar = () => {
+        const e = document.getElementById("mEntrada").value, s = document.getElementById("mSalida").value;
+        const p = document.getElementById("mPersonas").value;
+        document.getElementById("mensaje").textContent =
+          `Hola, ¿tienen habitación para ${p} persona(s), con entrada el ${e ? fechaLarga(e) : "(fecha)"} y salida el ${s ? fechaLarga(s) : "(fecha)"}?`;
+      };
+      ["mEntrada", "mSalida", "mPersonas"].forEach(id => document.getElementById(id).addEventListener("input", armar));
+      document.getElementById("copiar").addEventListener("click", () => {
+        const txt = document.getElementById("mensaje").textContent;
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject())
+          .then(() => mostrarMensaje("Mensaje copiado"))
+          .catch(() => mostrarMensaje("Seleccione y copie el mensaje manualmente.", "error"));
+      });
+      armar();
+    }
+    })();
+  </script>
+</body>
+</html>
